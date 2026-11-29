@@ -117,7 +117,7 @@ public class MainConv {
 				
 				train = CIFAR10.train();
 				train.setTransformX(new Compose(
-					new ColorJitter(.2, .2, .2),
+					new ColorJitter(.1, .1, .1),
 					new HFlip(0.5),
 					new RandomCrop(32, 32, 4, true),
 					norm,
@@ -168,36 +168,36 @@ public class MainConv {
 		Sequential model = new Sequential(
 			new Input(3, 32, 32),
 
-			resConvBlock(32, convK, true),
+			// primeiro bloco
+			residualBlock(16, convK, true),
+			residualBlock(16, convK, false),
 			new ReLU(),
 			new MaxPool2D(poolK),
-
-			resConvBlock(64, convK, true),
-			new ReLU(),
-			new MaxPool2D(poolK),
-
-			resConvBlock(128, convK, true),
-			new ReLU(),
-			new MaxPool2D(poolK),
-
-			new GlobalAvgPool2D(),
 			
-			new Dropout(0.3),
-			new Dense(128, "he"),
+			residualBlock(32, convK, true),
+			residualBlock(32, convK, false),
 			new ReLU(),
+			new MaxPool2D(poolK),			
+			
+			residualBlock(64, convK, true),
+			residualBlock(64, convK, false),
+			residualBlock(64, convK, false),
+			new ReLU(),			
+			
+			new GlobalAvgPool2D(),
 
 			new Dense(10, "glorot-uniforme"),
 			new Softmax()
 		);
 
-		Object optim = new SGD(0.01, 0.9, true);
+		Object optim = new SGD(0.1, 0.9, true);
 		Object loss = "cross-entropy";
 		model.compile(optim, loss);
 
 		return model;
 	}
 
-	static Residual resConvBlock(int filters, int[] shape, boolean projection) {
+	static Residual residualBlock(int filters, int[] shape, boolean projection) {
 		Layer[] main = {
 			conv(filters, shape), new BatchNorm2D(), new ReLU(),
 			conv(filters, shape), new BatchNorm2D(),

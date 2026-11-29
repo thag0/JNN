@@ -18,18 +18,17 @@ public class Residual extends Layer {
     public Tensor _output;
     public Tensor _gradInput;
 
-    public Residual(Layer[] main, Layer[] shortcut) {
-        JNNutils.validateNonNull(main, "main == null");
-        JNNutils.validateNonNull(shortcut, "shortcut == null");
+    private Parameter[] allParams = {};
 
-        if (main.length == 0) {
+    public Residual(Layer[] main, Layer[] skip) {
+        this.main = JNNutils.validateNonNull(main, "main == null");
+        this.skip = JNNutils.validateNonNull(skip, "skip == null");
+
+        if (this.main.length == 0) {
             throw new IllegalArgumentException(
                 "\nO caminho principal do bloco residual não pode ser vazio."
             );
         }
-
-        this.main = main;
-        this.skip = shortcut;
     }
 
     public Residual(Layer... main) {
@@ -53,36 +52,38 @@ public class Residual extends Layer {
         shapeIn = shape.clone();
         shapeOut = shapeMain.clone();
 
-        _output = addBuffer("output", shapeOut);
+        _output    = addBuffer("output", shapeOut);
         _gradInput = addBuffer("grad input", shapeIn);
 
         _treinable = true;
         _built     = true;
+        
+        allParams = params();// evitar chamar várias vezes, principalmente no zeroGrad()
     }
 
     private int[] buildBranch(Layer[] branch, int[] shape) {
-        int[] s = shape;
+        int[] outShape = shape;
 
         for (var layer : branch) {
-            layer.build(s);
-            s = layer.shapeOut();
+            layer.build(outShape);
+            outShape = layer.shapeOut();
         }
 
-        return s;
+        return outShape;
     }
 
     @Override
     public void initParams() {
         validateBuild();
 
-        for (var layer : main)     layer.initParams();
-        for (var layer : skip) layer.initParams();
+        for (Layer layer : main) layer.initParams();
+        for (Layer layer : skip) layer.initParams();
     }
 
     @Override
     public void fitToBatch(int batchSize) {
-        for (var layer : main)     layer.fitToBatch(batchSize);
-        for (var layer : skip) layer.fitToBatch(batchSize);
+        for (Layer layer : main) layer.fitToBatch(batchSize);
+        for (Layer layer : skip) layer.fitToBatch(batchSize);
 
         _output    = addBuffer("output",     withBatch(shapeOut, batchSize));
         _gradInput = addBuffer("grad input", withBatch(shapeIn,  batchSize));
@@ -118,12 +119,12 @@ public class Residual extends Layer {
         zeroAllOutputs();
 
         Tensor outMain = x;
-        for (var layer : main) {
+        for (Layer layer : main) {
             outMain = layer.forward(outMain);
         }
 
         Tensor outSkip = x.contiguous();
-        for (var layer : skip) {
+        for (Layer layer : skip) {
             outSkip = layer.forward(outSkip);
         }
 
@@ -165,7 +166,7 @@ public class Residual extends Layer {
     public void zeroGrad() {
         validateBuild();
         
-        for (Parameter param : params()) {
+        for (Parameter param : allParams) {
             param.grad.zero();
         }
 
@@ -197,6 +198,8 @@ public class Residual extends Layer {
     @Override
     public Parameter[] params() {
         validateBuild();
+
+        if (allParams.length != 0) return allParams;
 
         Parameter[] params = {};
 
@@ -231,7 +234,7 @@ public class Residual extends Layer {
 
         int p = 0;
         
-        for (Parameter param : params()) {
+        for (Parameter param : allParams) {
             p += param.weight.len();
         }
 
