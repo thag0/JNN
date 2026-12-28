@@ -9,7 +9,7 @@ import jnn.dataloader.Sample;
 import jnn.initializers.Identidade;
 import jnn.initializers.Initializer;
 import jnn.dataloader.DataLoader;
-import jnn.metrics.loss.CossEntropy;
+import jnn.metrics.loss.CrossEntropy;
 import jnn.metrics.loss.BinaryCrossEntropy;
 import jnn.metrics.loss.MAE;
 import jnn.metrics.loss.MSE;
@@ -461,7 +461,7 @@ public final class JNN {
      * @return {@code Tensor} contendo o resultado.
      */
     public static Tensor crossEntropy(Tensor prev, Tensor real) {
-        return new CossEntropy().forward(prev, real);
+        return new CrossEntropy().forward(prev, real);
     }
 
     /**

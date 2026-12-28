@@ -41,6 +41,7 @@ public class LayerSerializer {
             new SerialMaxPool(),
             new SerialGAP(),
             new SerialBatchNorm(),
+            new SerialResidual(this),
 
             //ativações
             new SerialELU(),

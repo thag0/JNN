@@ -17,6 +17,7 @@ import jnn.layers.Dense;
 import jnn.layers.Dropout;
 import jnn.layers.Flatten;
 import jnn.layers.Layer;
+import jnn.layers.Residual;
 import jnn.layers.acts.ELU;
 import jnn.layers.acts.GELU;
 import jnn.layers.acts.LeakyReLU;
@@ -55,11 +56,11 @@ public class JNNserial extends SerialBase {
 
 	/**
 	 * Salva um modelo Sequencial em um arquivo externo.
-	 * @param modelo modelo {@code Sequencial}.
-	 * @param caminho caminho com nome e extensão do arquivo {@code .nn}.
+	 * @param model modelo {@code Sequencial}.
+	 * @param path caminho com nome e extensão do arquivo {@code .nn}.
 	 */
-	static public void salvar(Sequential modelo, String caminho) {
-		File arquivo = new File(caminho);
+	static public void save(Sequential model, String path) {
+		File arquivo = new File(path);
 		if (!arquivo.getName().toLowerCase().endsWith(formatoModelo)) {
 			throw new IllegalArgumentException(
 				"\nO caminho deve conter a extensão " + formatoModelo
@@ -68,14 +69,14 @@ public class JNNserial extends SerialBase {
 
 		// garantia de compilação do modelo e
 		// de que as dimensões das camadas estão
-		modelo.zeroBatch();
+		model.zeroBatch();
 
 		try (DataOutputStream out = new DataOutputStream(new FileOutputStream(arquivo))) {
-			write(out, modelo.numLayers());
-			write(out, modelo.optim().name());
-			write(out, modelo.loss().name());
+			write(out, model.numLayers());
+			write(out, model.optim().name());
+			write(out, model.loss().name());
 
-			for (Layer camada : modelo.layers()) {
+			for (Layer camada : model.layers()) {
 				serializer.serialize(camada, out);
 			}
 
@@ -88,11 +89,11 @@ public class JNNserial extends SerialBase {
 	/**
 	 * Lê o arquivo de um modelo {@code Sequencial} serializado e converte numa
 	 * instância pré configurada.
-	 * @param caminho caminho onde está saldo o arquivo {@code .nn} do modelo;
+	 * @param path caminho onde está saldo o arquivo {@code .nn} do modelo;
 	 * @return modelo {@code Sequencial} lido a partir do arquivo.
 	 */
-	static public Sequential lerSequencial(String caminho) {
-		File arquivo = new File(caminho);
+	static public Sequential read(String path) {
+		File arquivo = new File(path);
         if (!arquivo.getName().toLowerCase().endsWith(formatoModelo)) {
 			throw new IllegalArgumentException("O caminho deve conter a extensão " + formatoModelo);
         }
@@ -140,6 +141,10 @@ public class JNNserial extends SerialBase {
 
 					case "dropout":
 						layers = JNNutils.addToArray(layers, (Dropout) serializer.read(in, nomeCamada));
+					break;
+
+					case "residual":
+						layers = JNNutils.addToArray(layers, (Residual) serializer.read(in, nomeCamada));
 					break;
 
 					case "elu":

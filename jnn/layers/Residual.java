@@ -8,7 +8,7 @@ import jnn.core.tensor.Tensor;
  * Experimental
  */
 public class Residual extends Layer {
-    
+
     private Layer[] main;
     private Layer[] skip;
 
@@ -62,10 +62,21 @@ public class Residual extends Layer {
     }
 
     private int[] buildBranch(Layer[] branch, int[] shape) {
-        int[] outShape = shape;
+        int[] outShape = shape.clone();
 
-        for (var layer : branch) {
-            layer.build(outShape);
+        for (Layer layer : branch) {
+            if (layer.isBuilt()) {
+                if (!JNNutils.arrayComp(layer.shapeIn(), outShape)) {
+                    throw new IllegalArgumentException(
+                        "\nA camada " + layer.name() + " já está construída com uma entrada incompatível." +
+                        "\nEsperado: " + JNNutils.arrayStr(outShape) + 
+                        ", recebido: " + JNNutils.arrayStr(layer.shapeIn())
+                    );
+                }
+            } else {
+                layer.build(outShape);
+            }
+
             outShape = layer.shapeOut();
         }
 
@@ -165,7 +176,7 @@ public class Residual extends Layer {
     @Override
     public void zeroGrad() {
         validateBuild();
-        
+
         for (Parameter param : allParams) {
             param.grad.zero();
         }
@@ -205,22 +216,18 @@ public class Residual extends Layer {
 
         for (Layer layer : main) {
             if (layer.isTreinable()) {
-                Parameter[] parameter = layer.params();
-                params = JNNutils.addToArray(params, parameter[0]);
-
-                if (layer.hasBias()) {
-                    params = JNNutils.addToArray(params, parameter[1]);
+                Parameter[] parameters = layer.params();
+                for (int i = 0; i < parameters.length; i++) {
+                    params = JNNutils.addToArray(params, parameters[i]);
                 }
             }
         }
-
+        
         for (Layer layer : skip) {
             if (layer.isTreinable()) {
-                Parameter[] parameter = layer.params();
-                params = JNNutils.addToArray(params, parameter[0]);
-                
-                if (layer.hasBias()) {
-                    params = JNNutils.addToArray(params, parameter[1]);
+                Parameter[] parameters = layer.params();
+                for (int i = 0; i < parameters.length; i++) {
+                    params = JNNutils.addToArray(params, parameters[i]);
                 }
             }
         }
@@ -269,6 +276,16 @@ public class Residual extends Layer {
         for (Layer layer : skip) tamVars += layer.sizeBytes();
 
         return tamVars;
+    }
+
+    public Layer[] main() {
+        validateBuild();
+        return main;
+    }
+
+    public Layer[] skip() {
+        validateBuild();
+        return skip;
     }
 
 }

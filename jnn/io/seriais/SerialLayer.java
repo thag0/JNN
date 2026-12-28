@@ -26,11 +26,11 @@ public interface SerialLayer <T extends Layer> {
 
     /**
      * Serializa os dados importantes da camada.
-     * @param camada camada base.
+     * @param layer camada base.
      * @param dos escritor de dados.
      * @throws IOException caso ocorra algum erro.
      */
-    void serialize(T camada, DataOutputStream dos) throws IOException;
+    void serialize(T layer, DataOutputStream dos) throws IOException;
 
     /**
      * Cria uma camada a partir de dados serializados.

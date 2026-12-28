@@ -7,7 +7,7 @@ import jnn.core.tensor.Tensor;
  * de classificação multiclasse. Ela mede a discrepância entre a distribuição 
  * de probabilidade prevista e a distribuição de probabilidade real dos rótulos.
  */
-public class CossEntropy extends Loss {
+public class CrossEntropy extends Loss {
 
 	/**
 	 * Pequeno valor para evitar log de zero.
@@ -17,7 +17,7 @@ public class CossEntropy extends Loss {
 	/**
 	 * Inicializa a função de perda Categorical Cross Entropy.
 	 */
-	public CossEntropy() {}
+	public CrossEntropy() {}
 
 	@Override
 	public Tensor forward(Tensor prev, Tensor real) {

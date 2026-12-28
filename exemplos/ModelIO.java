@@ -28,7 +28,7 @@ public class ModelIO {
 		modelo.print();
 
 		// Ferramenta para exportação
-		JNNserial.salvar(modelo, caminho);
+		JNNserial.save(modelo, caminho);
 	}
 
 }

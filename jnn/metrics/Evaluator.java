@@ -21,7 +21,7 @@ public class Evaluator {
 	MAE mae = new MAE();
 	MSLE msle = new MSLE();
 	RMSE rmse = new RMSE();
-	CossEntropy ce = new CossEntropy();
+	CrossEntropy ce = new CrossEntropy();
 	BinaryCrossEntropy bce = new BinaryCrossEntropy();
 	
 	ConfusionMatrix mc = new ConfusionMatrix();

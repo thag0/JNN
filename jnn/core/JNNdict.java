@@ -1,6 +1,6 @@
 package jnn.core;
 
-import jnn.metrics.loss.CossEntropy;
+import jnn.metrics.loss.CrossEntropy;
 import jnn.initializers.Aleatorio;
 import jnn.initializers.AleatorioPositivo;
 import jnn.initializers.Constante;
@@ -106,7 +106,7 @@ public class JNNdict {
 				case "mae"                : return new MAE();
 				case "msle"               : return new MSLE();
 				case "rmse"               : return new RMSE();
-				case "crossentropy"       : return new CossEntropy();
+				case "crossentropy"       : return new CrossEntropy();
 				case "binarycrossentropy" : return new BinaryCrossEntropy();
 	
 				default: throw new IllegalArgumentException(

@@ -36,7 +36,7 @@ public class MainConv {
 
 	// controle de treino
 	static final int TREINO_EPOCAS = 50;
-	static final int TREINO_LOTE = 64;
+	static final int TREINO_LOTE = 128;
 	static final boolean TREINO_LOGS = true;
 
 	// caminhos de arquivos externos
@@ -69,7 +69,7 @@ public class MainConv {
 		model.trainer().setScheduler(
 			new CosineAnnealingLR(
 				model.optim(),
-				0.0005f,
+				0.0001f,
 				model.optim().getLr(),
 				(TREINO_EPOCAS * (treino.len() / TREINO_LOTE))
 			)
@@ -94,7 +94,7 @@ public class MainConv {
 		System.out.println("loss: " + model.computeLoss(teste));
 		System.out.println("acc: "  + model.evaluator().accuracy(teste));
 
-		JNNserial.salvar(model, CAMINHO_SAIDA_MODELO);
+		JNNserial.save(model, CAMINHO_SAIDA_MODELO);
 
 		exportarHistorico(model, CAMINHO_HISTORICO, accs);
 		executarComando("python grafico.py " + CAMINHO_HISTORICO);
@@ -186,11 +186,15 @@ public class MainConv {
 			
 			new GlobalAvgPool2D(),
 
+			new Dropout(0.3),
+			new Dense(64, "he"),
+			new ReLU(),
+
 			new Dense(10, "glorot-uniforme"),
 			new Softmax()
 		);
 
-		Object optim = new SGD(0.1, 0.9, true);
+		Object optim = new SGD(0.01, 0.9, true);
 		Object loss = "cross-entropy";
 		model.compile(optim, loss);
 
