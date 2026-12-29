@@ -104,13 +104,11 @@ public class BatchTrain extends TrainMethod {
 		Tensor xs = JNNutils.concat(loteX);
 		Tensor ys = JNNutils.concat(loteY);
 		
-		Tensor y = model.forward(xs);
-		Tensor g = loss.backward(y, ys);
-		
-		model.backward(g);
+		model.forward(xs);
+		model.backward(ys);
 
 		if (calculate) {
-			float l = loss.forward(y, ys).item();
+			float l = loss.forward(model.output(), ys).item();
 			int n = loteX.length;
 			return l * n;
 		}

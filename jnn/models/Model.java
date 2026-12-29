@@ -203,11 +203,13 @@ public abstract class Model implements Cloneable, Iterable<Layer> {
 
 	/**
 	 * Realiza a propagação reversa do gradiente através do modelo.
-	 * @param g {@code Tensor} contendo o gradiente da perda em relação a saída do modelo.
+	 * @param y {@code Tensor} contendo a saída esperada.
 	 * @return {@code Tensor} contendo o gradiente da perda em relação a entrada do modelo.
 	 */
-	public Tensor backward(Tensor g) {
+	public Tensor backward(Tensor y) {
 		validateCompilation();
+
+		Tensor g = loss().backward(output(), y);
 		
 		try {
 			final int n = numLayers() - 1;
@@ -405,6 +407,15 @@ public abstract class Model implements Cloneable, Iterable<Layer> {
 	 * @return camada de saída.
 	 */
 	public abstract Layer outputLayer();
+
+	/**
+	 * Retorna a saída do modelo.
+	 * @return {@code Tensor} contendo a saída do modelo.
+	 */
+	public Tensor output() {
+		validateCompilation();
+		return outputLayer().output();
+	}
 
 	/**
 	 * Retorna o conjunto de parâmetros do modelo.

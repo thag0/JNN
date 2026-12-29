@@ -50,7 +50,7 @@ public class RegularTrain extends TrainMethod {
 				if (calculate) perdaEpoca += loss.forward(prev, sample.y()).item();
 				
 				model.zeroGrad();
-				model.backward(loss.backward(prev, sample.y()));
+				model.backward(sample.y());
 				otm.update();
 			}
 			

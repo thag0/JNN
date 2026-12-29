@@ -35,7 +35,7 @@ public class MainConv {
 	static Ged ged = new Ged();
 
 	// controle de treino
-	static final int TREINO_EPOCAS = 50;
+	static final int TREINO_EPOCAS = 150;
 	static final int TREINO_LOTE = 128;
 	static final boolean TREINO_LOGS = true;
 
@@ -168,7 +168,6 @@ public class MainConv {
 		Sequential model = new Sequential(
 			new Input(3, 32, 32),
 
-			// primeiro bloco
 			residualBlock(16, convK, true),
 			residualBlock(16, convK, false),
 			new ReLU(),
@@ -176,10 +175,12 @@ public class MainConv {
 			
 			residualBlock(32, convK, true),
 			residualBlock(32, convK, false),
+			residualBlock(32, convK, false),
 			new ReLU(),
 			new MaxPool2D(poolK),			
 			
 			residualBlock(64, convK, true),
+			residualBlock(64, convK, false),
 			residualBlock(64, convK, false),
 			residualBlock(64, convK, false),
 			new ReLU(),			
