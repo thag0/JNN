@@ -182,20 +182,24 @@ public class MainConv {
 			residualBlock(64, convK, true),
 			residualBlock(64, convK, false),
 			residualBlock(64, convK, false),
-			residualBlock(64, convK, false),
+			new ReLU(),			
+
+			residualBlock(128, convK, true),
+			residualBlock(128, convK, false),
+			residualBlock(128, convK, false),
 			new ReLU(),			
 			
 			new GlobalAvgPool2D(),
 
 			new Dropout(0.3),
-			new Dense(64, "he"),
+			new Dense(128, "he"),
 			new ReLU(),
 
 			new Dense(10, "glorot-uniforme"),
 			new Softmax()
 		);
 
-		Object optim = new SGD(0.01, 0.9, true);
+		Object optim = new SGD(0.01, 0.9);
 		Object loss = "cross-entropy";
 		model.compile(optim, loss);
 

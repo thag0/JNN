@@ -188,7 +188,7 @@ public class Sequential extends Model {
 	 * ou alguma camada contida seja.
 	 */
 	public Sequential(Layer... ls) {
-		this();// evitar repetição de código
+		this();
 
 		JNNutils.validateNonNull(ls, "camadas == null.");
 
@@ -313,13 +313,15 @@ public class Sequential extends Model {
 
 	@Override
 	public Layer outputLayer() {
-		if (_layers.length < 1) {
+		int n = numLayers();
+
+		if (n < 1) {
 			throw new UnsupportedOperationException(
 				"\nO modelo não possui camadas adiciondas."
 			);
 		}
 
-		return _layers[_layers.length - 1];
+		return layer(n - 1);
 	}
 
 	@Override
@@ -356,15 +358,15 @@ public class Sequential extends Model {
 
 		for (Layer camada : this) {
 			String idFormatado = String.format("%" + larguraId + "d", camada.id);
-			String nomeCamada = idFormatado + " - " + camada.name();
-			String formEntrada = JNNutils.arrayStr(camada.shapeIn());
-			String formSaida   = JNNutils.arrayStr(camada.shapeOut());
-			String parametros = String.format("%,d", camada.numParams());
+			String nomeCamada  = idFormatado + " - " + camada.name();
+			String shapeIn     = JNNutils.arrayStr(camada.shapeIn());
+			String shapeOut    = JNNutils.arrayStr(camada.shapeOut());
+			String parametros  = String.format("%,d", camada.numParams());
 
 			sb.append(
 				pad + String.format(
 					"%-" + (larguraId + 3 + 16) + "s%-23s%-23s%-23s\n",
-					nomeCamada, formEntrada, formSaida, parametros
+					nomeCamada, shapeIn, shapeOut, parametros
 				)
 			);
 		}
@@ -386,6 +388,7 @@ public class Sequential extends Model {
 				}
 			}
 		}
+
 		sb.append(pad).append("Param size: ").append(JNNutils.formatSizeBytes(tamParams)).append("\n");
 		
 		sb.append(pad).append("Total size: ").append(JNNutils.formatSizeBytes(sizeBytes())).append("\n");
@@ -411,11 +414,11 @@ public class Sequential extends Model {
 		
 		clone._optimizer = JNNdict.getOptim(_optimizer.name());
 		clone._loss 	 = JNNdict.getLoss(_loss.name());
-		clone._trainer = new Trainer(clone);
+		clone._trainer   = new Trainer(clone);
 		
-		int nCamadas = numLayers();
-		clone._layers = new Layer[nCamadas];
-		for (int i = 0; i < nCamadas; i++) {
+		int numLayers = numLayers();
+		clone._layers = new Layer[numLayers];
+		for (int i = 0; i < numLayers; i++) {
 			clone._layers[i] = layer(i).clone();
 		}
 		clone._compiled = this._compiled;
@@ -430,13 +433,13 @@ public class Sequential extends Model {
 
 	@Override
 	public long sizeBytes() {
-		long tam = 0;
+		long size = 0;
 
-		for (Layer c : this) {
-			tam += c.sizeBytes();
+		for (Layer layer : this) {
+			size += layer.sizeBytes();
 		}
 
-		return tam;
+		return size;
 	}
 
 }

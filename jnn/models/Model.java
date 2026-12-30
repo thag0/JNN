@@ -281,14 +281,14 @@ public abstract class Model implements Cloneable, Iterable<Layer> {
 	 * Configura todas as camadas do modelo em modo de avaliação.
 	 */
 	public void eval() {
-		for (var layer : this) layer.eval();
+		for (Layer layer : this) layer.eval();
 	}
 	
 	/**
 	 * Configura todas as camadas do modelo em modo de treino.
 	*/
 	public void train() {
-		for (var layer : this) layer.train();
+		for (Layer layer : this) layer.train();
 	}
 
 	/**
@@ -305,7 +305,7 @@ public abstract class Model implements Cloneable, Iterable<Layer> {
 	 */
 	public Tensor computeLoss(DataLoader loader) {
 		// valor de lote mais ou menos ideal
-		return computeLoss(loader, 32);
+		return computeLoss(loader, 64);
 	}
 
 	/**
@@ -437,7 +437,7 @@ public abstract class Model implements Cloneable, Iterable<Layer> {
 
 		for (Layer layer : this) {
 			if (layer.isTreinable()) {
-				for (var p : layer.params()) {
+				for (Parameter p : layer.params()) {
 					params = JNNutils.addToArray(params, p);
 				}
 			}
